@@ -1,0 +1,65 @@
+{% extends "base_forum.html" %}
+{% block title %}Recent Posts - Forum{% endblock %}
+
+{% block content %}
+<h2 class="forum-section-title">Recent Posts</h2>
+
+<!-- Pagination (top-right) -->
+<div class="forum-pagination">
+  <span class="forum-range-info">{{ start_item }} to {{ end_item }} of {{ total_posts }}</span>
+
+  <!-- Prev -->
+  {% if page > 1 %}
+    <a href="{{ url_for('main.index', page=page-1) }}" class="forum-page-btn">&lt;</a>
+  {% else %}
+    <span class="forum-page-btn forum-disabled">&lt;</span>
+  {% endif %}
+
+  <!-- Next -->
+  {% if page < total_pages %}
+    <a href="{{ url_for('main.index', page=page+1) }}" class="forum-page-btn">&gt;</a>
+  {% else %}
+    <span class="forum-page-btn forum-disabled">&gt;</span>
+  {% endif %}
+</div>
+
+<!-- Posts -->
+{% if posts %}
+  {% for post in posts %}
+    <article class="forum-card">
+      <div class="forum-card-body">
+        <h5 class="forum-card-title">
+          <a href="{{ url_for('posts.view_post', parentpost_id=post.id) }}">{{ post.title }}</a>
+          {% if post.file_count > 0 %}
+            <span class="forum-file-badge">📎 Files attached </span>
+          {% endif %}
+        </h5>
+        <p class="forum-card-text">{{ post.content[:200] }}...</p>
+        <p class="forum-post-meta">By {{ post.username }} · {{ post.timestamp }}</p>
+
+        <div class="forum-actions">
+          <a href="{{ url_for('posts.vote', post_id=post.id, action='up', next=request.path) }}"
+             class="forum-btn {% if post.user_vote == 'up' %}forum-btn-success{% else %}forum-btn-outline-success{% endif %}">
+            ▲ {{ post.positivevotes }}
+          </a>
+          <a href="{{ url_for('posts.vote', post_id=post.id, action='down', next=request.path) }}"
+             class="forum-btn {% if post.user_vote == 'down' %}forum-btn-danger{% else %}forum-btn-outline-danger{% endif %}">
+            ▼ {{ post.negativevotes }}
+          </a>
+          <a href="{{ url_for('posts.save_post', post_id=post.id) }}" 
+             class="forum-btn {% if post.saved %}forum-btn-secondary{% else %}forum-btn-outline-secondary{% endif %}">
+            {% if post.saved %}
+              <i class="fas fa-bookmark"></i> Saved
+            {% else %}
+              <i class="far fa-bookmark"></i> Save
+            {% endif %}
+          </a>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+{% else %}
+  <p class="forum-text-muted">No posts yet. Be the first to <a href="{{ url_for('posts.new_post') }}">create one</a>.</p>
+{% endif %}
+ 
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base_auth.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+<div class="auth-card-wrapper">
+    <h2 class="auth-card-title">Confirm your email</h2>
+
+    <p class="auth-card-text">
+      We’ve sent a confirmation link to the email address you provided.
+      Please open that email and click the link to verify your account.
+    </p>
+
+    <p class="auth-card-text">
+      Didn’t receive the email? Check your spam/junk folder. You can 
+      <a class="auth-card-link" href="{{ url_for('auth.resend_verification', email=email) }}">resend the verification</a>.
+    </p>
+
+    <p class="auth-card-back-login">
+      <a class="auth-card-link" href="{{ url_for('auth.login') }}">Back to login</a>
+    </p>
+</div>
+{% endblock %}

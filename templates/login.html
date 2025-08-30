@@ -1,0 +1,25 @@
+{% extends "base_auth.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="signin-card">
+    <h2 class="signin-title">Sign in</h2>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" class="signin-form" novalidate>
+      <label for="identifier" class="signin-label">Username</label>
+      <input id="identifier" name="username" type="text" required placeholder="username" class="signin-input">
+
+      <label for="password" class="signin-label">Password</label>
+      <input id="password" name="password" type="password" required placeholder="password" class="signin-input">
+
+      <div class="signin-actions">
+        <button type="submit" class="signin-button">Sign in</button>
+        <a href="{{ url_for('auth.register') }}" class="signin-link">Register</a>
+      </div>
+    </form>
+
+    <p class="signin-forgot">
+        <a href="{{ url_for('auth.forgot_password') }}" class="signin-link">Forgot password?</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base_forum.html" %}
+{% block title %}Profile - {{ user.username }}{% endblock %}
+{% block content %}
+<h2 class="forum-section-title mb-4">Profile</h2>
+
+<div class="forum-card forum-profile-card p-4 shadow-sm mb-4">
+  <p><strong>Email:</strong> {{ user.email }}</p>
+  <p><strong>Username:</strong> {{ user.username }}</p>
+</div>
+
+<h3 class="forum-section-subtitle mb-3">Saved Posts</h3>
+
+{% if saved_posts %}
+  <ul class="forum-list-group">
+    {% for post in saved_posts %}
+      <li class="forum-list-item d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('posts.view_post', parentpost_id=post.id) }}">{{ post.title }}</a>
+        <small class="forum-text-muted">by {{ post.username }}</small>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="forum-text-muted">No saved posts yet.</p>
+{% endif %}
+{% endblock %}

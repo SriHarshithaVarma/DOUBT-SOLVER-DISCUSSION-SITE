@@ -1,0 +1,123 @@
+{% extends "base_forum.html" %}
+{% block title %}View Post{% endblock %}
+{% block content %}
+<div class="forum-card shadow-sm mb-4">
+  <div class="forum-card-body">
+    <h3 class="forum-card-title">{{ post.title or "Untitled Post" }}</h3>
+    <p class="forum-card-text">{{ post.content }}</p>
+    <p class="forum-post-meta small text-muted">
+      By <strong>{{ post.username }}</strong> · {{ post.timestamp }}
+    </p>
+
+    <!-- Voting & Save -->
+    <div class="forum-actions d-flex align-items-center gap-2 mb-3">
+      <a href="{{ url_for('posts.vote', post_id=post.id, action='up', next=request.path) }}"
+         class="forum-btn {% if post.user_vote == 'up' %}forum-btn-success{% else %}forum-btn-outline-success{% endif %}">
+        ▲ {{ post.positivevotes }}
+      </a>
+      <a href="{{ url_for('posts.vote', post_id=post.id, action='down', next=request.path) }}"
+         class="forum-btn {% if post.user_vote == 'down' %}forum-btn-danger{% else %}forum-btn-outline-danger{% endif %}">
+        ▼ {{ post.negativevotes }}
+      </a>
+      <a href="{{ url_for('posts.save_post', post_id=post.id) }}" 
+         class="forum-btn {% if post.saved %}forum-btn-secondary{% else %}forum-btn-outline-secondary{% endif %}">
+        {% if post.saved %}
+          <i class="fas fa-bookmark"></i> Saved
+        {% else %}
+          <i class="far fa-bookmark"></i> Save
+        {% endif %}
+      </a>
+    </div>
+
+    {% if files %}
+    <a href="{{ url_for('posts.download_all', post_id=post.id) }}" class="forum-btn-opinion mb-3">
+      <i class="fa fa-download"></i> Download All Files
+    </a>
+    {% endif %}
+
+    <a href="{{ url_for('posts.new_post_mini', parentpost_id=post.id) }}" 
+   class="forum-btn-opinion mb-3">
+  <i class="fa fa-plus"></i> Add Your Opinion
+</a>
+
+
+  </div>
+</div>
+
+<!-- Comments toggle -->
+<button onclick="toggleComments()" id="toggle-btn" class="forum-btn-link mb-3">
+  Show Comments
+</button>
+
+
+<div id="comments-section" style="display:none;">
+  {% if total_comments > 0 %}
+  <div class="forum-comments-pagination d-flex justify-content-between small text-muted mb-2">
+    {% if page > 1 %}
+      <a href="{{ url_for('posts.view_post', parentpost_id=post.id, page=page-1) }}" class="forum-page-btn">&laquo; Prev</a>
+    {% else %}
+      <span class="forum-page-btn forum-disabled">&laquo; Prev</span>
+    {% endif %}
+    <span class="forum-range-info">{{ start_item }} – {{ end_item }} of {{ total_comments }}</span>
+    {% if page < total_pages %}
+      <a href="{{ url_for('posts.view_post', parentpost_id=post.id, page=page+1) }}" class="forum-page-btn">Next &raquo;</a>
+    {% else %}
+      <span class="forum-page-btn forum-disabled">Next &raquo;</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% for comment in comments %}
+  <div class="forum-card forum-comment-card mb-3 shadow-sm">
+    <div class="forum-card-body">
+      <h6 class="forum-card-title mb-1">
+        <a href="{{ url_for('posts.view_post', parentpost_id=comment.id) }}" class="text-decoration-none">{{ comment.title }}</a>
+        {% if comment.file_count > 0 %}
+          <span class="forum-file-badge  ">📎 Files attached</span>
+        {% endif %}
+      </h6>
+      <p class="forum-card-text small">{{ comment.content[:200] }}...</p>
+      <p class="forum-post-meta small text-muted">
+        By {{ comment.username }} · {{ comment.timestamp }}
+      </p>
+
+      <!-- Votes for comment -->
+      <div class="forum-actions d-flex align-items-center gap-2">
+        <a href="{{ url_for('posts.vote', post_id=comment.id, action='up', next=request.path) }}"
+           class="forum-btn {% if comment.user_vote == 'up' %}forum-btn-success{% else %}forum-btn-outline-success{% endif %}">
+          ▲ {{ comment.positivevotes }}
+        </a>
+        <a href="{{ url_for('posts.vote', post_id=comment.id, action='down', next=request.path) }}"
+           class="forum-btn {% if comment.user_vote == 'down' %}forum-btn-danger{% else %}forum-btn-outline-danger{% endif %}">
+          ▼ {{ comment.negativevotes }}
+        </a>
+        <a href="{{ url_for('posts.save_post', post_id=comment.id) }}" 
+         class="forum-btn {% if comment.saved %}forum-btn-secondary{% else %}forum-btn-outline-secondary{% endif %}">
+        {% if comment.saved %}
+          <i class="fas fa-bookmark"></i> Saved
+        {% else %}
+          <i class="far fa-bookmark"></i> Save
+        {% endif %}
+      </a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="forum-text-muted">No comments yet. Be the first to reply.</p>
+  {% endfor %}
+</div>
+
+<script>
+function toggleComments() {
+  const section = document.getElementById("comments-section");
+  const btn = document.getElementById("toggle-btn");
+  if (section.style.display === "none") {
+    section.style.display = "block";
+    btn.textContent = "Hide Comments";
+  } else {
+    section.style.display = "none";
+    btn.textContent = "Show Comments";
+  }
+}
+</script>
+{% endblock %}

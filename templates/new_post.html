@@ -1,0 +1,25 @@
+{% extends "base_forum.html" %}
+{% block title %}Create a New Post{% endblock %}
+{% block content %}
+<h2 class="forum-section-title mb-4">Create a New Post</h2>
+
+<form method="POST" enctype="multipart/form-data" class="forum-card forum-post-form p-4 shadow-sm">
+  <div class="forum-form-group mb-3">
+    <label for="title" class="forum-form-label">Title</label>
+    <input type="text" id="title" name="title" class="forum-form-control" required>
+  </div>
+
+  <div class="forum-form-group mb-3">
+    <label for="content" class="forum-form-label">Content</label>
+    <textarea id="content" name="content" rows="5" class="forum-form-control" required></textarea>
+  </div>
+
+  <div class="forum-form-group mb-3">
+    <label class="forum-form-label">Attach files</label>
+    <input type="file" name="files" multiple class="forum-form-control">
+  </div>
+
+  <button type="submit" class="forum-btn forum-btn-primary">Submit Post</button>
+  <a href="{{ url_for('main.index') }}" class="forum-btn forum-btn-link">Cancel</a>
+</form>
+{% endblock %}
